@@ -5,16 +5,14 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](tsconfig.json)
 [![Playwright](https://img.shields.io/badge/API%20tests-Playwright-2ead33.svg)](playwright.config.ts)
 
-A local, Stripe-like payment gateway with contract and API tests. Built as a portfolio project for SDET and SDE roles in fintech and banking: the mock implements the payment flows a merchant integration actually depends on, and the Playwright suite treats those responses as a frozen contract.
+A local, Stripe-like payment gateway with contract and API tests. The mock implements the payment flows a merchant integration depends on, and the Playwright suite treats those responses as a frozen contract.
 
 The mock runs entirely on your machine. Test keys, test PANs, and an in-memory store keep every run hermetic.
 
-## Why this exists
+A checkout that retries without an idempotency key can double-charge. A webhook handler that skips signature verification can fulfill a forged `payment_intent.succeeded`. This repo covers that surface:
 
-Payment bugs are expensive. A checkout that retries without an idempotency key can double-charge. A webhook handler that skips signature verification can fulfill a forged `payment_intent.succeeded`. This repo is a small stand-in for that surface:
-
-- **SDE view:** typed Express API, Stripe-shaped errors, idempotency replay, HMAC-signed webhooks, PAN never written to disk.
-- **SDET view:** Playwright API tests, Zod response contracts, decline fixtures, auth matrices, and webhook verification against a live receiver.
+- Typed Express API, Stripe-shaped errors, idempotency replay, HMAC-signed webhooks, and PAN data that is never written to disk.
+- Playwright API tests, Zod response contracts, decline fixtures, auth matrices, and webhook verification against a live receiver.
 
 This project is not affiliated with Stripe. The API is intentionally familiar so the tests read like real integration checks.
 
@@ -68,20 +66,6 @@ curl -s http://127.0.0.1:4242/v1/charges \
 ```
 
 Retry the same command: the mock returns the original charge and `Idempotent-Replayed: true`.
-
-## Scripts
-
-| Command | What it does |
-| --- | --- |
-| `npm start` | Run the mock API |
-| `npm run dev` | Run the mock with file watching |
-| `npm test` | Unit tests, then Playwright API/contract tests |
-| `npm run test:unit` | Card routing, HMAC signatures, idempotency fingerprints |
-| `npm run test:api` | Starts the mock and hits it over HTTP |
-| `npm run lint` | ESLint + TypeScript strict check |
-| `npm run build` | Compile `src/` to `dist/` |
-
-Playwright starts the mock through `webServer`, so `npm run test:api` boots the API itself. The suite uses the request fixture only.
 
 ## API
 
@@ -149,14 +133,14 @@ Verify with the raw body, the header, and `WEBHOOK_SECRET`. The helper in `src/w
 
 ## Test strategy
 
-The suite is split on purpose. Each layer catches a different class of bug.
+The suite is split into two layers. Each layer catches a different class of bug.
 
 | Layer | Command | Catches | Misses |
 | --- | --- | --- | --- |
 | Unit | `npm run test:unit` | Luhn checks, fixture → decline-code mapping, HMAC round-trip, stable idempotency fingerprints, form-body expansion | Wrong status codes, auth middleware, webhook delivery over HTTP |
 | API / contract | `npm run test:api` | Happy paths, 4xx/402 matrices, schema drift (Zod), idempotent replay, signed webhook delivery to a real receiver | Pure function edge cases already covered above |
 
-Contract tests parse every successful resource through a Zod schema (`tests/contracts/schemas.ts`). If a field is renamed, a type widens, or `livemode` starts leaking `true`, the suite fails even when the HTTP status is still 200. That is the check a consumer integration actually needs.
+Contract tests parse every successful resource through a Zod schema (`tests/contracts/schemas.ts`). If a field is renamed, a type widens, or `livemode` starts leaking `true`, the suite fails even when the HTTP status is still 200.
 
 The contract lives in-repo as Zod schemas because this mock has one provider and one contract owner. That keeps the feedback loop local and CI-fast. A Pact broker would become useful once a second service consumed the same API.
 
@@ -171,7 +155,7 @@ Workers are pinned to 1 because the store is process-wide and in-memory. Each sp
 3. `npm run test:unit`
 4. `npm run test:api` with `CI=true` (Playwright boots the mock itself)
 
-Any failed assertion fails the job. After the repo is on GitHub, the badge at the top of this README tracks that workflow.
+Any failed assertion fails the job. The badge at the top of this README tracks that workflow.
 
 ## Project layout
 
@@ -200,11 +184,3 @@ Copy [`.env.example`](.env.example). Defaults are local mock values, not credent
 - `WEBHOOK_SECRET=whsec_mock_local_only`
 
 Card numbers are used to decide the fixture outcome, then dropped. The store keeps last4, brand, and fingerprint. Saved customer cards retain the fixture PAN in process memory so a later charge can re-evaluate the same test card; nothing is written to disk.
-
-## Suggested GitHub topics
-
-`payments` `fintech` `stripe-mock` `contract-testing` `api-testing` `playwright` `sdet` `typescript` `nodejs`
-
-## License
-
-[MIT](LICENSE) © 2026 Aniruddha Yadav
