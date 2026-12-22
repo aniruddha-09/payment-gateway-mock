@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: Payment Gateway Mock
+  version: 1.0.0
+  description: >
+    Stripe-like test-mode API used by the Playwright contract suite.
+    This is a local mock, not a PCI-compliant processor.
+servers:
+  - url: http://127.0.0.1:4242
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Service is up
+  /v1/customers:
+    post:
+      summary: Create a customer
+      responses:
+        "200":
+          description: Customer created
+    get:
+      summary: List customers
+      responses:
+        "200":
+          description: Customer list
+  /v1/customers/{id}:
+    get:
+      summary: Retrieve a customer
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Customer
+        "404":
+          description: Unknown customer
+  /v1/charges:
+    post:
+      summary: Create a charge
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Charge succeeded
+        "402":
+          description: Card declined
+    get:
+      summary: List charges
+      responses:
+        "200":
+          description: Charge list
+  /v1/charges/{id}:
+    get:
+      summary: Retrieve a charge
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Charge
+  /v1/payment_intents:
+    post:
+      summary: Create a PaymentIntent
+      responses:
+        "200":
+          description: PaymentIntent created
+  /v1/payment_intents/{id}/confirm:
+    post:
+      summary: Confirm a PaymentIntent
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: PaymentIntent succeeded
+        "402":
+          description: Card declined
+  /v1/refunds:
+    post:
+      summary: Refund a charge
+      responses:
+        "200":
+          description: Refund created
+  /v1/webhook_endpoints:
+    post:
+      summary: Register a merchant webhook URL
+      responses:
+        "200":
+          description: Endpoint registered
+  /v1/events:
+    get:
+      summary: List emitted events
+      responses:
+        "200":
+          description: Event list
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

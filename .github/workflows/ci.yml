@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint and typecheck
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: API contract tests
+        run: npm run test:api
+        env:
+          CI: true
+          API_SECRET_KEY: sk_test_mock_local_only
+          API_PUBLISHABLE_KEY: pk_test_mock_local_only
+          WEBHOOK_SECRET: whsec_mock_local_only
