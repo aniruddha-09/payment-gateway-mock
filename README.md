@@ -5,6 +5,8 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](tsconfig.json)
 [![Playwright](https://img.shields.io/badge/API%20tests-Playwright-2ead33.svg)](playwright.config.ts)
 
+[Interactive API Docs](https://aniruddha-09.github.io/payment-gateway-mock/)
+
 A local, Stripe-like payment gateway with contract and API tests. The mock implements the payment flows a merchant integration depends on, and the Playwright suite treats those responses as a frozen contract.
 
 The mock runs entirely on your machine. Test keys, test PANs, and an in-memory store keep every run hermetic.
@@ -86,7 +88,7 @@ All `/v1/*` routes require a test-mode secret key. Publishable keys (`pk_test_`)
 
 List routes (`GET /v1/charges`, `/v1/customers`, `/v1/refunds`, `/v1/payment_intents`) return the Stripe list envelope: `{ object: "list", data, has_more, url }`.
 
-A compact OpenAPI sketch lives in [`openapi.yaml`](openapi.yaml).
+The OpenAPI document lives in [`openapi.yaml`](openapi.yaml). Interactive docs are published at [aniruddha-09.github.io/payment-gateway-mock](https://aniruddha-09.github.io/payment-gateway-mock/).
 
 ### Test cards
 
