@@ -1,0 +1,45 @@
+{
+  "name": "payment-gateway-mock",
+  "version": "1.0.0",
+  "description": "Stripe-like payment gateway mock with Playwright contract and API tests for fintech integrations.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Aniruddha Yadav",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "npm run test:unit && npm run test:api",
+    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:api": "playwright test",
+    "lint": "eslint . && tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "keywords": [
+    "payments",
+    "fintech",
+    "stripe-mock",
+    "contract-testing",
+    "api-testing",
+    "playwright",
+    "sdet"
+  ],
+  "dependencies": {
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
